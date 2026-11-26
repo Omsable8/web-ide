@@ -70,7 +70,7 @@ def handle_start_debug(data):
         input_data = data.get('input', '')
         breakpoints = data.get('breakpoints', [])
         user_code_line_count = len(code.split('\n'))
-        
+        user_code_first_line = code.split('\n')[0]
         if not code:
             logger.log("SERVER", "ERROR: No code provided")
             socketio.emit('debug_error', {'error': 'No code provided'}, room=sid)
@@ -102,7 +102,10 @@ def handle_start_debug(data):
                 # B. Get Driver Code for the specific language
                 template = prob_data.get('template', {})
                 driver_code = template.get('driver_code', '')
-                code = code + '\n\n' + driver_code
+                code = driver_code.replace("---INSERT USER CODE HERE---", code)
+                final_code = code.split('\n')
+                bp_offset = final_code.index(user_code_first_line)
+                breakpoints = [bp+bp_offset for bp in breakpoints]
             else:
                 logger.log("SERVER", f" Failed to fetch template for {problem_id}: {resp.status_code}")
         
@@ -140,19 +143,19 @@ def handle_start_debug(data):
                     line = state.get('line')
                     # --- THE TRAP ---
                     if line and line >= driver_start_line:
-                        logger.log("SERVER", f" User code ended at line {line}. Terminating session.")
+                        logger.log("SERVER", f" User code ended at line {line-bp_offset}. Terminating session.")
                         socketio.emit('debug_terminated', {'reason': 'program_finished'}, room=sid)
                         # Optional: Force cleanup immediately
                         _perform_cleanup(sid, reason="program_finished")
                         return
                     # ----------------
-                    logger.log("SERVER", f" Stopped at line {line}")
+                    logger.log("SERVER", f" Stopped at line {line-bp_offset}")
                     logger.log("SERVER", f" Variables: {len(state.get('variables', []))}")
                     logger.log("SERVER", f" Stack frames: {len(state.get('stack', []))}")
                     
                     socketio.emit('debug_stopped', {
                         'reason': reason,
-                        'line': state.get('line'),
+                        'line': state.get('line')-bp_offset,
                         'column': state.get('column'),
                         'function': state.get('function'),
                         'variables': format_variables(state.get('variables', [])),

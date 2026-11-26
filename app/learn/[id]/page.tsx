@@ -434,6 +434,7 @@ function ProblemDetailPage() {
   const handleResetCode = async () => {
     try {
       setErrorLines([])
+      setBreakpoints([])
       const cacheKey = `template_${problemId}_${language}`
       const templateCode = await fetchWithCache(
         cacheKey,
