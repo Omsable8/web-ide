@@ -107,7 +107,7 @@ def analyze_complexity():
             return jsonify({"success": False, "error": "No code provided"}), 400
         
         # Use AI to analyze complexity
-        prompt = f"""Analyze the following {language} code and provide:
+        complexity_prompt = f"""Analyze the following {language} code and provide:
 1. Time Complexity (Big O notation)
 2. Space Complexity (Big O notation)
 3. Brief explanation of your analysis
@@ -120,7 +120,7 @@ NOTE: DO NOT ADD ANY TEXT IN YOUR RESPONSE ONLY GIVE A VALID JSON. GIVE EMPTY JS
 
 """
         
-        complexity_analysis = ai_chatbot.get_response(prompt)
+        complexity_analysis = ai_chatbot.get_response(complexity_prompt)
         
         return jsonify({
             "success": True,

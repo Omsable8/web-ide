@@ -16,7 +16,7 @@ class Message:
 class AIChatbot:
     """AI Chatbot for helping with competitive programming and DSA"""
     
-    def __init__(self, model: str = "openai/gpt-5-mini", api_key: Optional[str] = None):
+    def __init__(self, model: str = "openai/gpt-5.4-mini", api_key: Optional[str] = None):
         self.model = model
         self.api_key = api_key or os.getenv("OPENAI_API_KEY")
         self.conversation_history: List[Message] = []

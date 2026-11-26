@@ -271,7 +271,7 @@ function ProblemDetailPage() {
       const result = await runTests(problemId, code, language, customTestCases)
       if (result.success && result.results) {
         setTestResults(result.results)
-        setCodeContext(code)
+        setCodeContext(problem?.title+'\n'+problem?.description+'\n'+problem?.examples+'\nCode:\n'+code)
         setOutputContext(result.results[0].error)
         setActiveTab('testcases')
       } else if (!result.success) {
@@ -280,7 +280,7 @@ function ProblemDetailPage() {
         const simplified_errorMsg = await simplifyError(errorMsg)
         ExtractErrorLines(simplified_errorMsg)
 
-        setCodeContext(code)
+        setCodeContext(problem?.title+'\n'+problem?.description+'\n'+problem?.examples+'\nCode:\n'+code)
         setOutputContext(errorMsg)
         setTestResults([{ 
           test_id:'NA',
@@ -331,7 +331,7 @@ function ProblemDetailPage() {
         // Filter out private tests for display
         const publicResults = result.results.filter(r => !r.is_hidden)
         setTestResults(publicResults)
-        setCodeContext(code)
+        setCodeContext(problem?.title+'\n'+problem?.description+'\n'+problem?.examples+'\nCode:\n'+code)
         setOutputContext(result.results[0].error)
         setActiveTab('testcases')
 
@@ -348,7 +348,7 @@ function ProblemDetailPage() {
         const simplified_errorMsg = await simplifyError(errorMsg)
         ExtractErrorLines(simplified_errorMsg)
 
-        setCodeContext(code)
+        setCodeContext(problem?.title+'\n'+problem?.description+'\n'+problem?.examples+'\nCode:\n'+code)
         setOutputContext(errorMsg)
         setTestResults([{ 
           test_id:'NA',
@@ -499,6 +499,7 @@ function ProblemDetailPage() {
       )
       if (problemData) {
         setProblem(problemData)
+        setCodeContext(problemData.title+'\n'+problemData.description+'\n'+problemData.examples)
         sessionStorage.setItem('problemID', problemData.id)
       }
       // 2. Fetch Test Cases with Cache

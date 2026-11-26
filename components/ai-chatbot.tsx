@@ -32,7 +32,7 @@ export function AIChatbot({
   ])
   const [input, setInput] = useState("")
   const [isLoading, setIsLoading] = useState(false)
-  const [selectedModel, setSelectedModel] = useState("openai/gpt-4o-mini")
+  const [selectedModel, setSelectedModel] = useState("openai/gpt-5.4-mini")
   const [aiUsed, setAiUsed] = useState<number>(0) // 0-1: 0=never, 1=used
   const [chatMode, setChatMode] = useState<ChatMode>("chat")
   const [showModeMenu, setShowModeMenu] = useState(false)
@@ -213,31 +213,14 @@ export function AIChatbot({
                   openai/gpt-oss
                 </button>
                 <button
-                  onClick={() => handleModelChange("stepfun/openai/gpt-4.1-nano")}
-                  className="block w-full text-left px-3 py-2 text-xs hover:bg-muted text-foreground"
-                  >
-                  openai/gpt-4.1-nano
-                </button>
-                <button
-                  onClick={() => handleModelChange("openai/gpt-5-nano")}
+                  onClick={() => handleModelChange("openai/gpt-5.4-mini")}
                   className={`block w-full text-left px-3 py-2 text-xs ${
-                    selectedModel === "openai/gpt-5-nano"
+                    selectedModel === "openai/gpt-5.4-mini"
                       ? "bg-accent/20 text-accent font-medium"
                       : "hover:bg-muted text-foreground"
                   }`}
                 >
-                  openai/gpt-5-nano
-                </button> 
-
-                <button
-                  onClick={() => handleModelChange("openai/gpt-4o-mini")}
-                  className={`block w-full text-left px-3 py-2 text-xs ${
-                    selectedModel === "openai/gpt-4o-mini"
-                      ? "bg-accent/20 text-accent font-medium"
-                      : "hover:bg-muted text-foreground"
-                  }`}
-                >
-                  openai/gpt-4o-mini
+                  openai/gpt-5.4-mini
                 </button> 
               </div>
             )}
