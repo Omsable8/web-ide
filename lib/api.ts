@@ -66,6 +66,8 @@ export interface ExecuteCodeResponse {
 export interface ChatRequest {
   pid:string
   message: string
+  history: Array<{ role: string; content: string }>
+  model: string
   code?: string
   error?: string
 }
@@ -73,7 +75,6 @@ export interface ChatRequest {
 export interface ChatResponse {
   success: boolean
   response: string
-  history?: Array<{ role: string; content: string }>
 }
 
 // ============================================================================
@@ -297,40 +298,6 @@ export async function sendChatMessage(request: ChatRequest): Promise<ChatRespons
   }
 }
 
-export async function setAIModel(model: string): Promise<{ success: boolean; message?: string; error?: string }> {
-  try {
-    const response = await AuthenticatedFetch(`/service/ai/set-model`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ model }),
-    })
-
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`)
-    }
-
-    return await response.json()
-  } catch (error) {
-    console.error("[v0] Set model error:", error)
-    return { success: false, error: String(error) }
-  }
-}
-
-// Analyze code for issues
-export async function analyzeCode(code: string, language: string) {
-  try {
-    const response = await AuthenticatedFetch(`/service/ai/analyze`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code, language }),
-    })
-    return await response.json()
-  } catch (error) {
-    console.error("[v0] Analyze code error:", error)
-    return { success: false, error: String(error) }
-  }
-}
-
 // Explain test case failure
 export async function explainTestFailure(expected: string, actual: string, input: string) {
   try {
@@ -346,20 +313,19 @@ export async function explainTestFailure(expected: string, actual: string, input
   }
 }
 
-// Clear chat history
-export async function clearChatHistory() {
+export async function analyzeComplexity(code: string, language: string) {
   try {
-    const response = await AuthenticatedFetch(`/service/ai/clear`, {
+    const response = await AuthenticatedFetch(`/service/ai/code/complexity`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code, language }),
     })
     return await response.json()
   } catch (error) {
-    console.error("[v0] Clear chat error:", error)
+    console.error("[v0] Analyze complexity error:", error)
     return { success: false, error: String(error) }
   }
 }
-
 // ============================================================================
 // DSA Problems Endpoints
 // ============================================================================
@@ -436,20 +402,6 @@ export async function getHints(problemId: string): Promise<{ success: boolean; h
     return data
   } catch (error) {
     console.error("[v0] Get hints error:", error)
-    return { success: false, error: String(error) }
-  }
-}
-
-export async function analyzeComplexity(code: string, language: string) {
-  try {
-    const response = await AuthenticatedFetch(`/service/ai/code/complexity`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code, language }),
-    })
-    return await response.json()
-  } catch (error) {
-    console.error("[v0] Analyze complexity error:", error)
     return { success: false, error: String(error) }
   }
 }

@@ -3,7 +3,6 @@ Authentication functions for db_handler.py
 Add these to your existing db_handler.py file
 """
 import bcrypt
-import secrets
 from database import execute_read, execute_write
 from print_log import Logger
 logger = Logger()
@@ -41,18 +40,17 @@ class AuthHandler:
         # 3. Insert User
         # Note: We rely on the DB to generate the UUID (DEFAULT gen_random_uuid())
         sql = """
-        INSERT INTO user_profiles (name, email, password_hash) 
-        VALUES (:name, :email, :pw) 
+        INSERT INTO user_profiles (name, email, password_hash, cohort) 
+        VALUES (:name, :email, :pw, :cohort) 
         RETURNING uid
         """
         
         try:
             # Execute and get the generated UUID
-            result = execute_write(sql, {"name": name, "email": email, "pw": pw_hash})
+            result = execute_write(sql, {"name": name, "email": email, "pw": pw_hash, "cohort":cohort})
             
             # RELIABLE FALLBACK: Just fetch the user we just created.
             user = execute_read("SELECT uid, name, email FROM user_profiles WHERE email = :email", {"email": email})[0]
-            
             
             return {
                 'success': True,

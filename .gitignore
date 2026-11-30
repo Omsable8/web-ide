@@ -10,6 +10,7 @@
 # production
 /build
 /backend/__pycache__
+/backend/group_no.txt
 # debug
 npm-debug.log*
 yarn-debug.log*

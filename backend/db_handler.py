@@ -5,7 +5,7 @@ from flask_cors import CORS
 from psycopg2.extras import Json
 from io import StringIO
 from flask_jwt_extended import *
-
+import threading,os
 from config import Config
 from auth_handler import AuthHandler
 from data_logger import DataLogger
@@ -103,6 +103,22 @@ def health_check():
 # ============================================================================
 # Authentication Endpoints
 # ============================================================================
+group_lock = threading.Lock()
+def round_robin() -> int:
+    """Returns group no. 1, 2, 3, or 4 safely."""
+    filepath = 'group_no.txt'
+    with group_lock:
+        if not os.path.exists(filepath):
+            num = 0
+        else:
+            with open(filepath, 'r') as f:
+                content = f.read().strip()
+                num = int(content) if content.isdigit() else 0
+
+        with open(filepath, 'w') as f:
+            f.write(str((num + 1) % 4))
+
+        return num + 1
 
 @app.route('/api/auth/signup', methods=['POST'])
 def signup():
@@ -112,8 +128,6 @@ def signup():
     name = data.get('name')
     email = data.get('email')
     password = data.get('password')
-    cohort = data.get('cohort')  # Optional
-    
     if not name or not email or not password:
         return jsonify({'success': False, 'error': 'Name, email, and password are required'}), 400
     
@@ -121,6 +135,7 @@ def signup():
     if len(password) < 6:
         return jsonify({'success': False, 'error': 'Password must be at least 6 characters'}), 400
     
+    cohort = round_robin()
     result = auth.signup(name, email, password, cohort)
     if not result['success']:
         return jsonify(result), 400
@@ -883,7 +898,7 @@ def index():
         "endpoints": {
             "execute": ["/service/execute/code/run", "/service/execute/problems/<id>/run-tests", "/service/execute/problems/<id>/submit"],
             "problems": ["/api/problems", "/api/problems/<id>", "/api/problems/<id>/test-cases", "/api/problems/<id>/hints"],
-            "ai": ["/service/ai/chat", "/service/ai/set-model", "/service/ai/analyze", "/service/ai/explain-failure", "/service/ai/clear","/service/ai/code/complexity"],
+            "ai": ["/service/ai/chat", "/service/ai/explain-failure","/service/ai/code/complexity"],
             "health": ["/api/health"]
         }
     })

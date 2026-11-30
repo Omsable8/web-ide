@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { X, Send, Sparkles, Loader2, ChevronDown } from "lucide-react"
-import { sendChatMessage, setAIModel, updateFeaturesUsed } from "@/lib/api"
+import { sendChatMessage, updateFeaturesUsed } from "@/lib/api"
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
@@ -32,7 +32,7 @@ export function AIChatbot({
   ])
   const [input, setInput] = useState("")
   const [isLoading, setIsLoading] = useState(false)
-  const [selectedModel, setSelectedModel] = useState("openai/gpt-5.4-mini")
+  const [selectedModel, setSelectedModel] = useState("openai/gpt-6-luna")
   const [aiUsed, setAiUsed] = useState<number>(0) // 0-1: 0=never, 1=used
   const [chatMode, setChatMode] = useState<ChatMode>("chat")
   const [showModeMenu, setShowModeMenu] = useState(false)
@@ -41,11 +41,6 @@ export function AIChatbot({
   const handleModelChange = async (model: string) => {
     setSelectedModel(model)
     setShowModelMenu(false)
-    try {
-      await setAIModel(model)
-    } catch (error) {
-      console.error("[v0] Failed to set model:", error)
-    }
   }
 
   const handleModeChange = (mode: ChatMode) => {
@@ -67,14 +62,15 @@ export function AIChatbot({
     if (!input.trim() || isLoading) return
 
     const userMessage: Message = { role: "user", content: input }
-    setMessages((prev) => [...prev, userMessage])
     setInput("")
     setIsLoading(true)
-
+    
     try {
       const response = await sendChatMessage({
         pid: sessionStorage.getItem('problemID')||'',
         message: input,
+        history: messages,
+        model: selectedModel,
         code: codeContext,
         error: outputContext,
       })
@@ -83,6 +79,7 @@ export function AIChatbot({
         role: "assistant",
         content: response.response,
       }
+      setMessages((prev) => [...prev, userMessage])
       setMessages((prev) => [...prev, aiMessage])
       updateFeaturesUsed(sessionStorage.getItem('problemID')||'', {ai_used:1},{ai_used:aiUsed})
       setAiUsed(1)
@@ -213,14 +210,14 @@ export function AIChatbot({
                   openai/gpt-oss
                 </button>
                 <button
-                  onClick={() => handleModelChange("openai/gpt-5.4-mini")}
+                  onClick={() => handleModelChange("openai/gpt-6-luna")}
                   className={`block w-full text-left px-3 py-2 text-xs ${
-                    selectedModel === "openai/gpt-5.4-mini"
+                    selectedModel === "openai/gpt-6-luna"
                       ? "bg-accent/20 text-accent font-medium"
                       : "hover:bg-muted text-foreground"
                   }`}
                 >
-                  openai/gpt-5.4-mini
+                  openai/gpt-6-luna
                 </button> 
               </div>
             )}
