@@ -68,6 +68,7 @@ export interface ChatRequest {
   message: string
   history: Array<{ role: string; content: string }>
   model: string
+  problem?: string
   code?: string
   error?: string
 }

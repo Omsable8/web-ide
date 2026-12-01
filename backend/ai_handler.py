@@ -31,6 +31,7 @@ def ai_chat():
         message = data.get('message', '')
         history = data.get('history', '')
         model = data.get('model', '')
+        problem_context = data.get('problem', None)
         code_context = data.get('code', None)
         error_context = data.get('error', None)
         
@@ -41,7 +42,9 @@ def ai_chat():
         if not message:
             return jsonify({"success": False, "error": "No message provided"}), 400
         
-        response = ai_chatbot.get_response(message, history, cohort, model, code_context, error_context)
+        # logger.log('[INFO]',f'user message:{message}\n\nhistory: {history}\n\n{problem_context}\n\n{code_context}')
+        
+        response = ai_chatbot.get_response(message, history, cohort, model, problem_context, code_context, error_context)
         datalogger = DataLogger()
         datalogger.add_message(uid=uid, pid=pid,role= 'user',content= message,code_context= code_context,error_context= error_context)
         datalogger.add_message(uid=uid,pid= pid, role='assistant', content=response)

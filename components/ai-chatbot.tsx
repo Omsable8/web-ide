@@ -16,10 +16,12 @@ type ChatMode = "chat" | "explain-failure" | "analyze" | "clear"
 
 export function AIChatbot({
   onClose,
+  problemContext,
   codeContext,
   outputContext,
 }: {
   onClose?: () => void
+  problemContext?: string
   codeContext?: string
   outputContext?: string
 }) {
@@ -62,6 +64,7 @@ export function AIChatbot({
     if (!input.trim() || isLoading) return
 
     const userMessage: Message = { role: "user", content: input }
+    setMessages((prev) => [...prev, userMessage])
     setInput("")
     setIsLoading(true)
     
@@ -71,6 +74,7 @@ export function AIChatbot({
         message: input,
         history: messages,
         model: selectedModel,
+        problem: problemContext,
         code: codeContext,
         error: outputContext,
       })
@@ -79,7 +83,6 @@ export function AIChatbot({
         role: "assistant",
         content: response.response,
       }
-      setMessages((prev) => [...prev, userMessage])
       setMessages((prev) => [...prev, aiMessage])
       updateFeaturesUsed(sessionStorage.getItem('problemID')||'', {ai_used:1},{ai_used:aiUsed})
       setAiUsed(1)
@@ -144,11 +147,12 @@ export function AIChatbot({
       {/* Input Area */}
       <div className="border-t border-border p-4 space-y-3 flex-shrink-0">
         {/* Context Display */}
-        {(codeContext || outputContext) && (
+        {(problemContext || codeContext || outputContext) && (
           <div className="bg-muted/50 border border-border rounded p-2 text-xs text-muted-foreground">
             <div className="font-semibold mb-1">Context:</div>
-            {codeContext && <div className="truncate">Code: {codeContext.substring(0, 50)}...</div>}
-            {outputContext && <div className="truncate">Output: {outputContext.substring(0, 50)}...</div>}
+            {problemContext && <div className="truncate">Problem: {problemContext.substring(0, 100)}...</div>}
+            {codeContext && <div className="truncate">Code: {codeContext.substring(0, 100)}...</div>}
+            {outputContext && <div className="truncate">Output: {outputContext.substring(0, 100)}...</div>}
           </div>
         )}
 

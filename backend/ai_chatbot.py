@@ -39,9 +39,12 @@ class AIChatbot:
 
         return text
 
-    def get_response(self, user_message: str, user_history: List[Dict], cohort:int, model:str, code_context: Optional[str] = None, error_context: Optional[str] = None) -> str:
+    def get_response(self, user_message: str, user_history: List[Dict], cohort:int, model:str, 
+                     problem_context: Optional[str] = None, code_context: Optional[str] = None, error_context: Optional[str] = None) -> str:
         """Get AI response from OpenRouter"""
         enhanced_message = user_message
+        if problem_context:
+            enhanced_message += f"\n\n**Problem Description:**\n```\n{problem_context}\n```"
         if code_context:
             enhanced_message += f"\n\n**Current Code:**\n```\n{code_context}\n```"
         if error_context:

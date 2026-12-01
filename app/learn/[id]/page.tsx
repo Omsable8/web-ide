@@ -122,6 +122,7 @@ function ProblemDetailPage() {
   const [chatbotWidth, setChatbotWidth] = useState(470)
   const [showChatbot, setShowChatbot] = useState(true)
   const [codeContext, setCodeContext] = useState<string>('')
+  const [problemContext, setProblemContext] = useState<string>('')
   const [outputContext, setOutputContext] = useState<string>('')
   const [running, setRunning] = useState(false)
   const [testResults, setTestResults] = useState<TestResult[]>([])
@@ -271,7 +272,6 @@ function ProblemDetailPage() {
       const result = await runTests(problemId, code, language, customTestCases)
       if (result.success && result.results) {
         setTestResults(result.results)
-        setCodeContext(problem?.title+'\n'+problem?.description+'\n'+problem?.examples+'\nCode:\n'+code)
         setOutputContext(result.results[0].error)
         setActiveTab('testcases')
       } else if (!result.success) {
@@ -280,7 +280,6 @@ function ProblemDetailPage() {
         const simplified_errorMsg = await simplifyError(errorMsg)
         ExtractErrorLines(simplified_errorMsg)
 
-        setCodeContext(problem?.title+'\n'+problem?.description+'\n'+problem?.examples+'\nCode:\n'+code)
         setOutputContext(errorMsg)
         setTestResults([{ 
           test_id:'NA',
@@ -331,7 +330,6 @@ function ProblemDetailPage() {
         // Filter out private tests for display
         const publicResults = result.results.filter(r => !r.is_hidden)
         setTestResults(publicResults)
-        setCodeContext(problem?.title+'\n'+problem?.description+'\n'+problem?.examples+'\nCode:\n'+code)
         setOutputContext(result.results[0].error)
         setActiveTab('testcases')
 
@@ -348,7 +346,6 @@ function ProblemDetailPage() {
         const simplified_errorMsg = await simplifyError(errorMsg)
         ExtractErrorLines(simplified_errorMsg)
 
-        setCodeContext(problem?.title+'\n'+problem?.description+'\n'+problem?.examples+'\nCode:\n'+code)
         setOutputContext(errorMsg)
         setTestResults([{ 
           test_id:'NA',
@@ -499,7 +496,7 @@ function ProblemDetailPage() {
       )
       if (problemData) {
         setProblem(problemData)
-        setCodeContext(problemData.title+'\n'+problemData.description+'\n'+problemData.examples)
+        setProblemContext(problemData.title+'\n' + problemData.description+'\n' + problemData.examples)
         sessionStorage.setItem('problemID', problemData.id)
       }
       // 2. Fetch Test Cases with Cache
@@ -819,7 +816,7 @@ function ProblemDetailPage() {
               className="w-4 shrink-0 bg-clip-content px-[7px] bg-border hover:bg-accent cursor-col-resize transition-colors"
             />
             <div style={{ width: `${chatbotWidth}px` }} className="flex flex-col overflow-hidden flex-shrink-0">
-              <AIChatbot onClose={() => setShowChatbot(false)} codeContext={codeContext} outputContext={outputContext} />
+              <AIChatbot onClose={() => setShowChatbot(false)} problemContext={problemContext} codeContext={code} outputContext={outputContext} />
             </div>
           </>
         )}
